@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CHAINSPELL — every word begins where the last one ended</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">CHAIN<span>SPELL</span></div>
+  <div class="top-stats">
+    <div class="stat"><span class="stat-label">Score</span><span class="stat-value" id="hud-score">0</span></div>
+    <div class="stat"><span class="stat-label" id="hud-round">Round 1 of 3</span><span class="stat-value timer" id="timer-text">60s</span></div>
+    <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
+    <button class="icon-btn" id="btn-sound" type="button">🔊 Sound on</button>
+    <button class="icon-btn" id="btn-pause" type="button">⏸ Pause</button>
+    <button class="icon-btn" id="btn-help" type="button">? How to play</button>
+  </div>
+</header>
+
+<main class="layout">
+  <section class="panel side">
+    <h2>The chain</h2>
+    <div class="chain-row"><span>Last word</span><strong id="last-word">—</strong></div>
+    <div class="next-letter-box">
+      <span>Next word starts with</span>
+      <strong id="next-letter" class="free">ANY</strong>
+    </div>
+    <div class="current-box">
+      <span class="mini-label">Your word</span>
+      <div id="current-word" class="current-word empty">Trace letters on the grid…</div>
+    </div>
+    <div class="meter">
+      <div class="meter-head"><span>Streak</span><strong id="streak-num">×0</strong></div>
+      <div class="meter-bar"><div class="meter-fill streak" id="streak-fill"></div></div>
+    </div>
+    <div class="fever-badge" id="fever-badge">FEVER ×2</div>
+    <div class="meter">
+      <div class="meter-head"><span id="target-label">Round target 120 pts</span></div>
+      <div class="meter-bar"><div class="meter-fill target" id="target-fill"></div></div>
+    </div>
+    <p class="tip">The loom always weaves your next letter back into the grid — look for the glowing tile.</p>
+  </section>
+
+  <section class="board-wrap" id="board-wrap">
+    <div class="board-stack">
+      <div id="board" class="board" aria-label="Letter grid"></div>
+      <svg id="trace" class="trace" aria-hidden="true"><polyline id="trace-line" points=""></polyline></svg>
+      <div id="float-layer" class="float-layer" aria-hidden="true"></div>
+    </div>
+    <div id="toast" class="toast" role="status"></div>
+  </section>
+
+  <section class="panel side">
+    <h2>Words found <span class="count" id="words-count">0 words</span></h2>
+    <ul id="words-list" class="words-list"></ul>
+    <div class="actions">
+      <button class="btn primary" id="btn-submit" type="button">Send word ⏎</button>
+      <button class="btn" id="btn-clear" type="button">Clear ⌫</button>
+      <button class="btn" id="btn-hint" type="button"><span id="hint-label">💡 Hint</span></button>
+      <button class="btn" id="btn-shuffle" type="button"><span id="shuffle-label">🔀 Shuffle · 3 left</span></button>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  Click or drag across touching letters to spell · Type letters to trace them · Enter sends · Backspace undoes · Esc clears · Hint, Shuffle, Pause and Sound are the buttons above
+</footer>
+
+<div class="overlay" id="screen-title">
+  <div class="card title-card">
+    <div class="eyebrow">A word game with a twist</div>
+    <h1>CHAIN<span>SPELL</span></h1>
+    <p class="tagline">Every word begins where the last one ended.</p>
+    <div class="twist">
+      <strong>The twist</strong>
+      <p>Spell a word on the grid, and your <em>next</em> word must start with its last letter.
+      The loom always weaves that letter back into the grid — chain words to build a streak,
+      light a fever, and beat each round's target before the clock runs out.</p>
+    </div>
+    <ol class="howto">
+      <li><strong>Trace</strong> touching letters — click, drag, or type them.</li>
+      <li><strong>Send</strong> real words of 3+ letters. Longer words and golden tiles pay more.</li>
+      <li><strong>Chain</strong> on: 3 words in a row lights FEVER — double points for 10 seconds.</li>
+    </ol>
+    <div class="title-row">
+      <button class="btn primary big" id="btn-play" type="button">▶&nbsp; Play — 3 rounds × 60s</button>
+      <button class="btn big" id="btn-howto-title" type="button">How to play</button>
+    </div>
+    <p class="best">Best score: <strong id="best-score">0</strong></p>
+  </div>
+</div>
+
+<div class="overlay hidden" id="screen-break">
+  <div class="card">
+    <h1 id="break-round">Round 1 complete!</h1>
+    <p class="big-score" id="break-score">0 pts</p>
+    <p id="break-target-note"></p>
+    <p id="break-words"></p>
+    <button class="btn primary big" id="btn-continue" type="button">Start round 2 →</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="screen-results">
+  <div class="card results-card">
+    <div class="eyebrow">The loom rests</div>
+    <h1>Your weave is done</h1>
+    <p class="big-score"><span id="final-score">0</span> pts</p>
+    <p class="rank">Rank: <strong id="final-rank">Word Sprout</strong></p>
+    <div class="results-grid">
+      <div><span class="mini-label">Words found</span><strong id="final-words">0</strong></div>
+      <div><span class="mini-label">Best word</span><strong id="final-best">—</strong></div>
+      <div><span class="mini-label">Accuracy</span><strong id="final-accuracy">—</strong></div>
+    </div>
+    <h3>Best words</h3>
+    <ul id="final-list" class="words-list"></ul>
+    <button class="btn primary big" id="btn-again" type="button">↻&nbsp; Play again</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="screen-pause">
+  <div class="card">
+    <h1>Paused</h1>
+    <p>The letters wait for you.</p>
+    <button class="btn primary big" id="btn-resume" type="button">Resume</button>
+  </div>
+</div>
+
+<div class="overlay hidden" id="panel-howto">
+  <div class="card">
+    <h1>How to play</h1>
+    <ol class="howto">
+      <li><strong>Trace a word</strong> — click or drag across letters that touch (including diagonally), or just type the letters. Each tile is used once per word.</li>
+      <li><strong>Send it</strong> with Enter or the Send button. It must be a real word of 3 or more letters.</li>
+      <li><strong>Chain on</strong> — your next word must start with the last letter of the word you just sent. The glowing woven tile is that letter, dealt back into the grid for you.</li>
+      <li><strong>Score</strong> — letters pay their value; golden tiles pay triple; words of 5+ letters earn a bonus. A streak of 3 lights FEVER: double points for 10 seconds.</li>
+      <li><strong>Three rounds of 60 seconds.</strong> Beat each round's target for a bonus. Stuck? The Hint button flashes a hidden word; Shuffle re-deals the grid, 3 times a round.</li>
+    </ol>
+    <p>Controls: mouse or touch to trace · type letters · Enter send · Backspace undo · Esc clear · Hint, Shuffle, Pause and Sound are buttons at the top and side.</p>
+    <button class="btn primary big" id="btn-close-howto" type="button">Got it</button>
+  </div>
+</div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
